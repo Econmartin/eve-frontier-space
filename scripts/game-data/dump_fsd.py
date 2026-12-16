@@ -14,6 +14,7 @@ wanted = sys.argv[4:] or [
     "recipeoutputyieldbreakpoint", "recipeoutputyieldsource",
     "property", "propertyderivation", "propertyderivationbreakpoint", "propertyderivationterm",
     "trait", "traitproperty", "neotypeproperty", "neotypetrait",
+    "propertycube",  # cycle-8: property ranges per trait set (neotype/propertycube.py)
     # Build Mode: ship templates and structure construction costs (see extract_build_costs.py)
     "creation_templates", "spacecomponentsbytype",
     "dogmaunits",  # unit symbols for property display (extract_client_meta.py)

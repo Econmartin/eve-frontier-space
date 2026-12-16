@@ -1,7 +1,7 @@
 """Build Mode costs: what ships and deployable structures take to build.
 Usage: python3 extract_build_costs.py <client build dir> <data/game dir>
 
-Ships (Creations) keep their costs in client code, frontier/base_building/common/build/util.py, keyed by
+Ships (Creations) kept their costs (until cycle-8) in client code, frontier/base_building/common/build/util.py, keyed by
 construction site type. The module is executed from code.ccp with its imports stubbed, so a stubbed name such
 as inv_const.typeCreation comes back as the string "typeCreation". Structures carry theirs in the
 smartDeployable space component (spacecomponentsbytype.json, written by dump_fsd.py).
@@ -29,7 +29,9 @@ with zipfile.ZipFile(os.path.join(build, "code.ccp")) as z:
 code = marshal.loads(pyc[16:])
 g = {"__name__": "build_util", "__builtins__": {**vars(builtins), "__import__": stub_import}}
 exec(code, g)
-recipes, sites = g["_CREATION_SHIP_BUILD_RECIPES"], g["_CREATION_SHIP_CONSTRUCTION_SITE_TYPES"]
+# cycle-7 kept ship hull costs in a table here; cycle-8 (build 3856649) dropped it: modular Creations, and
+# get_construction_cost now reads every cost, a site's through its assembly, from the smartDeployable component
+recipes, sites = g.get("_CREATION_SHIP_BUILD_RECIPES") or {}, g.get("_CREATION_SHIP_CONSTRUCTION_SITE_TYPES") or {}
 ships = {str(sites[k]): {str(t): q for t, q in v.items()} for k, v in recipes.items() if k in sites}
 
 sc = json.load(open(os.path.join(d, "spacecomponentsbytype.json")))

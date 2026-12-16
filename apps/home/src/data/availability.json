@@ -1,19 +1,15 @@
 {
-  "_comment": "Curated from in-game observation, not from the client files. Update each cycle. Facility IDs are type IDs; builtInSpace lists schema IDs that players can run without a facility. Since 0.7.6.0 ships (Creations) are built in Build Mode, not from schemas, so it is empty.",
-  "cycle": "cycle-7",
+  "_comment": "Curated from in-game observation, not from the client files. Update each cycle. Facility IDs are type IDs; builtInSpace lists schema IDs that players can run without a facility. Since cycle-8 every crafting facility is a ship module (the deployable printers and refineries are gone), and Assembler and Nursery were added from the client's published flag: confirm them in game.",
+  "cycle": "cycle-8",
   "facilities": {
-    "deployable": [
-      87119,
-      87120,
-      88063,
-      88064,
-      88067
-    ],
+    "deployable": [],
     "shipModule": [
       95302,
       95486,
       97517,
-      97518
+      97518,
+      98511,
+      99033
     ]
   },
   "builtInSpace": []

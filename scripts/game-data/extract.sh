@@ -15,7 +15,8 @@ mkdir -p "$HERE/.build" "$OUT"
 clang -O1 -I"$PYINC" "$HERE/host.c" -o "$HERE/.build/host" \
   "$BUILD/bin64/libpython3.12.dylib" -Wl,-rpath,"$BUILD/bin64"
 "$HERE/.build/host" "$BUILD/code.ccp" "$BUILD/bin64" "$HERE/dump_fsd.py" "$BUILD" "$RESFILES" "$OUT" "${@:2}"
-[ -s "$OUT/typedogma.json" ] || "$HERE/.build/host" "$BUILD/code.ccp" "$BUILD/bin64" "$HERE/dump_fsd.py" "$BUILD" "$RESFILES" "$OUT" typedogma dogmaattributes
+# dogma is its own pass (a few seconds); always redo it, a copy kept from an older build goes stale silently
+"$HERE/.build/host" "$BUILD/code.ccp" "$BUILD/bin64" "$HERE/dump_fsd.py" "$BUILD" "$RESFILES" "$OUT" typedogma dogmaattributes
 grep -E "^(version|build|branch|codename)" "$BUILD/start.ini" | tr -d '\r' > "$OUT/client_version.txt"
 python3 -I "$HERE/extract_build_costs.py" "$BUILD" "$OUT"
 python3 -I "$HERE/extract_client_meta.py" "$BUILD" "$RESFILES" "$OUT"

@@ -29,7 +29,8 @@ export interface Item {
   legacy?: boolean;
 }
 /** `trait` is set when a slot accepts any item with that trait; `yieldBy` lists properties the output yield depends on */
-export interface RecipeIO { id: number; qty: number; trait?: number; yieldBy?: number[]; /** the schema's input index, which formulas refer to */ slot?: number }
+export interface RecipeIO { id: number; qty: number; trait?: number; yieldBy?: number[]; /** the schema's input index, which formulas refer to */ slot?: number;
+  /** since cycle-8 a bulk slot can ask for a volume in m3; its kg follow the density of what goes in, and qty is the standard build's kg */ vol?: number }
 /** one output stat's formula: l = c + sum(coef x input value, log10 where flagged), b = curve over one input; e = take 10^result.
  * s rows are [slot, input property, coefficient, log10 flag]. See lib/chem.ts. */
 /** a module-stat term as the game has it: reads property p from the input carrying trait t (or the wired slot w); a = averaged */

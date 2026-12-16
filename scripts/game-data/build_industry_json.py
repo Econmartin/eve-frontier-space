@@ -122,6 +122,18 @@ def derived(rid, inputs, product=None):
         if ok and rows: out.append({"o": 0, "p": int(pid), **({"op": "b", "b": curve} if curve else {"op": "l", "c": d.get("linearConstant", 0)}), "s": rows, "d": 1, "r": terms})
     return out
 
+DENSITY = next((int(k) for k, v in P.items() if v.get("name") == "Density"), 4)
+def slot_kg(rid, x, tr):
+    """kg of a volume slot in the standard build: the game's standard material for the slot, else the specific
+    item, else the lightest-to-heaviest middle of what can fill it; each at the middle of its density range"""
+    mid = lambda i: (lambda r: (r[0] + r[1]) / 2 if r else None)(ranges.get(int(i), {}).get(DENSITY))
+    pick = STD_SLOTS.get(str(rid), {}).get(str(x["inputIndex"])) or x.get("typeID")
+    dens = mid(pick) if pick else None
+    if dens is None and tr is not None:
+        ds = sorted(v for v in (mid(m) for m in members(tr)) if v)
+        dens = ds[len(ds) // 2] if ds else None
+    return round(x["volume"] * dens, 3) if dens else x["volume"]
+
 fac_of = collections.defaultdict(list)
 for fid, v in RF.items():
     for x in v["recipes"]: fac_of[x["recipeID"]].append({"id": int(fid), "maxInputRuns": x["maxMultiplier"], "maxOutputRuns": x["maxMultiplier"]})
@@ -137,7 +149,10 @@ for rid, r in R.items():
         tr = slot_trait.get(x["inputIndex"])
         if "typeID" not in x and tr is None: continue
         if tr is not None: used_traits.add(tr)
-        inputs.append({"id": x["typeID"] if "typeID" in x else -tr, "qty": x["quantity"], "slot": x["inputIndex"], **({"trait": tr} if tr is not None else {})})
+        # cycle-8: a bulk slot may ask for a volume (m3) instead of kg; the game weighs it with the density of
+        # what goes in, so qty here is the standard build's kg (its slot material at mid density) and vol the m3
+        qty = x["quantity"] if "quantity" in x else slot_kg(rid, x, tr)
+        inputs.append({"id": x["typeID"] if "typeID" in x else -tr, "qty": qty, "slot": x["inputIndex"], **({"vol": x["volume"]} if "volume" in x else {}), **({"trait": tr} if tr is not None else {})})
     outputs = [{"id": o["typeID"], "qty": o["quantity"], **({"yieldBy": sorted(yield_from[o["outputIndex"]])} if yield_from.get(o["outputIndex"]) else {})}
                for o in sorted(RO[str(rid)]["outputs"], key=lambda o: o["outputIndex"])]
     if not outputs: continue
